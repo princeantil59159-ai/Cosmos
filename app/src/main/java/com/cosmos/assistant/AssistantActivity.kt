@@ -32,12 +32,14 @@ class AssistantActivity : AppCompatActivity() {
 
     private val statusReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
+            val message = when (intent.action) {
                 VoiceAssistantService.ACTION_STATUS ->
-                    intent.getStringExtra(VoiceAssistantService.EXTRA_STATUS)?.let(::setStatus)
+                    intent.getStringExtra(VoiceAssistantService.EXTRA_STATUS)
                 LocalNotificationListener.ACTION_NOTIFICATION_RECEIVED ->
-                    setStatus("A notification event was received locally; its contents were not stored.")
+                    "A notification event was received locally; its contents were not stored."
+                else -> null
             }
+            if (message != null) setStatus(message)
         }
     }
 
