@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.Cosmos" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#5265C5</item>
+        <item name="colorPrimaryDark">#35478F</item>
+        <item name="colorAccent">#5265C5</item>
+        <item name="android:statusBarColor">#F4F6FC</item>
+        <item name="android:navigationBarColor">#F4F6FC</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
