@@ -28,11 +28,11 @@ class AssistantActivity : AppCompatActivity() {
 
     private lateinit var voicePermissionRequest: ActivityResultLauncher<Array<String>>
     private lateinit var phonePermissionRequest: ActivityResultLauncher<Array<String>>
-
-    private val statusReceiver = CosmosStatusReceiver { message -> setStatus(message) }
+    private lateinit var statusReceiver: CosmosStatusReceiver
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        statusReceiver = CosmosStatusReceiver { message -> setStatus(message) }
         voicePermissionRequest =
             registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _: Map<String, Boolean> ->
                 if (voicePermissionsGranted()) {
