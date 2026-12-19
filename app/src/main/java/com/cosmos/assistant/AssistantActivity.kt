@@ -1,7 +1,6 @@
 package com.cosmos.assistant
 
 import android.Manifest
-import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -30,18 +29,7 @@ class AssistantActivity : AppCompatActivity() {
     private lateinit var voicePermissionRequest: ActivityResultLauncher<Array<String>>
     private lateinit var phonePermissionRequest: ActivityResultLauncher<Array<String>>
 
-    private val statusReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val message = when (intent.action) {
-                VoiceAssistantService.ACTION_STATUS ->
-                    intent.getStringExtra(VoiceAssistantService.EXTRA_STATUS)
-                LocalNotificationListener.ACTION_NOTIFICATION_RECEIVED ->
-                    "A notification event was received locally; its contents were not stored."
-                else -> null
-            }
-            if (message != null) setStatus(message)
-        }
-    }
+    private val statusReceiver = CosmosStatusReceiver { message -> setStatus(message) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
