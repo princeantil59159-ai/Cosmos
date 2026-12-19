@@ -220,7 +220,7 @@ class AssistantActivity : AppCompatActivity() {
     private fun isNotificationAccessEnabled(): Boolean {
         val listeners = Settings.Secure.getString(
             contentResolver,
-            Settings.Secure.ENABLED_NOTIFICATION_LISTENERS
+            "enabled_notification_listeners"
         ).orEmpty()
         val expected = ComponentName(this, LocalNotificationListener::class.java).flattenToString()
         return listeners.split(':').any { it == expected }
