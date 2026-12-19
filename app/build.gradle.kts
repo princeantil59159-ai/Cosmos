@@ -47,3 +47,15 @@ dependencies {
     implementation("com.google.crypto.tink:tink-android:1.15.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
+
+tasks.register<JavaExec>("safetyBenchmark") {
+    group = "verification"
+    description = "Runs deterministic wake-word and voice-command safety cases."
+    dependsOn("compileDebugUnitTestKotlin")
+    classpath = files(
+        layout.buildDirectory.dir("tmp/kotlin-classes/debug"),
+        layout.buildDirectory.dir("tmp/kotlin-classes/debugUnitTest"),
+        configurations.getByName("debugUnitTestRuntimeClasspath")
+    )
+    mainClass.set("com.cosmos.assistant.SafetyBenchmarkKt")
+}

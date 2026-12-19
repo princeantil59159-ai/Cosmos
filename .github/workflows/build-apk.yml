@@ -48,6 +48,9 @@ jobs:
       - name: Assemble Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace --no-daemon
 
+      - name: Run safety benchmark
+        run: ./gradlew :app:safetyBenchmark --stacktrace --no-daemon
+
       - name: Verify APK output exists
         run: ls -lh app/build/outputs/apk/debug/app-debug.apk
 

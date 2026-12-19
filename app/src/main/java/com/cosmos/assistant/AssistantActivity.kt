@@ -2,14 +2,12 @@ package com.cosmos.assistant
 
 import android.Manifest
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.telecom.TelecomManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -102,6 +100,11 @@ class AssistantActivity : AppCompatActivity() {
             15f,
             0xFF596579.toInt()
         ))
+        content.addView(text(
+            "Try “Cosmos, what time is it”, “Cosmos, help”, or “Cosmos, stop listening”.",
+            14f,
+            0xFF596579.toInt()
+        ))
 
         statusText = text("Ready", 16f, 0xFF26334B.toInt(), true).apply {
             setPadding(dp(16), dp(16), dp(16), dp(16))
@@ -117,8 +120,10 @@ class AssistantActivity : AppCompatActivity() {
 
         content.addView(text("Optional access", 20f, 0xFF17213A.toInt(), true))
         content.addView(text(
-            "Notification access lets Cosmos receive notification events. Phone access is only " +
-                "used for the call-answer action, which you trigger yourself.",
+            "After enabling notification access, say “Cosmos, read my notifications” to read " +
+                "active notification text aloud. Nearby people may hear it. Cosmos pauses " +
+                "recognition while speaking. Call answering checks for a ringing call; voice use " +
+                "also requires a second spoken confirmation.",
             14f,
             0xFF596579.toInt()
         ))
@@ -185,6 +190,9 @@ class AssistantActivity : AppCompatActivity() {
 
     private fun requestPhonePermissions() {
         val missing = buildList {
+            if (!hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+                add(Manifest.permission.READ_PHONE_STATE)
+            }
             if (!hasPermission(Manifest.permission.ANSWER_PHONE_CALLS)) {
                 add(Manifest.permission.ANSWER_PHONE_CALLS)
             }
@@ -196,14 +204,17 @@ class AssistantActivity : AppCompatActivity() {
         }
     }
 
-    private fun phonePermissionsGranted(): Boolean =
-        hasPermission(Manifest.permission.ANSWER_PHONE_CALLS)
+    private fun phonePermissionsGranted(): Boolean = CallAnswering.hasPermissions(this)
 
     private fun answerIncomingCall() {
-        if (answerIncomingCall(this)) {
+        if (CallAnswering.answer(this, userConfirmed = true)) {
             setStatus("Android was asked to answer the ringing call.")
+        } else if (!phonePermissionsGranted()) {
+            setStatus("Grant call permissions before answering a call.")
+        } else if (!CallAnswering.isRinging(this)) {
+            setStatus("There is no ringing phone call to answer.")
         } else {
-            setStatus("Could not answer the call. Check call permissions and that a call is ringing.")
+            setStatus("Android could not answer the ringing call.")
         }
     }
 
@@ -213,6 +224,7 @@ class AssistantActivity : AppCompatActivity() {
             "Microphone: ${granted(Manifest.permission.RECORD_AUDIO)}",
             "Notifications: ${if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) "not required" else granted(Manifest.permission.POST_NOTIFICATIONS)}",
             "Notification access: ${if (notificationAccess) "enabled" else "not enabled"}",
+            "Phone state: ${granted(Manifest.permission.READ_PHONE_STATE)}",
             "Answer calls: ${granted(Manifest.permission.ANSWER_PHONE_CALLS)}"
         ).joinToString("\n")
     }
@@ -267,22 +279,4 @@ class AssistantActivity : AppCompatActivity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    fun answerIncomingCall(context: Context): Boolean {
-        if (ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ANSWER_PHONE_CALLS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return false
-        }
-
-        val telecom = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-        return try {
-            @Suppress("DEPRECATION")
-            telecom.acceptRingingCall()
-            true
-        } catch (_: SecurityException) {
-            false
-        }
-    }
 }
