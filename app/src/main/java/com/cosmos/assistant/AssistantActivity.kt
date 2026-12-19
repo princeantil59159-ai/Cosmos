@@ -15,6 +15,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -26,25 +27,8 @@ class AssistantActivity : AppCompatActivity() {
     private var answerAfterPermissionGrant = false
     private var receiverRegistered = false
 
-    private val voicePermissionRequest =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (voicePermissionsGranted()) {
-                startVoiceAssistant()
-            } else {
-                setStatus("Microphone and notification permissions are needed to start Cosmos.")
-            }
-            refreshPermissionStatus()
-        }
-
-    private val phonePermissionRequest =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            val shouldAnswer = answerAfterPermissionGrant
-            answerAfterPermissionGrant = false
-            refreshPermissionStatus()
-            if (shouldAnswer && phonePermissionsGranted()) {
-                answerIncomingCall()
-            }
-        }
+    private lateinit var voicePermissionRequest: ActivityResultLauncher<Array<String>>
+    private lateinit var phonePermissionRequest: ActivityResultLauncher<Array<String>>
 
     private val statusReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -59,6 +43,24 @@ class AssistantActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        voicePermissionRequest =
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _: Map<String, Boolean> ->
+                if (voicePermissionsGranted()) {
+                    startVoiceAssistant()
+                } else {
+                    setStatus("Microphone and notification permissions are needed to start Cosmos.")
+                }
+                refreshPermissionStatus()
+            }
+        phonePermissionRequest =
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _: Map<String, Boolean> ->
+                val shouldAnswer = answerAfterPermissionGrant
+                answerAfterPermissionGrant = false
+                refreshPermissionStatus()
+                if (shouldAnswer && phonePermissionsGranted()) {
+                    answerIncomingCall()
+                }
+            }
         buildScreen()
         setStatus(VoiceAssistantService.status)
         refreshPermissionStatus()
