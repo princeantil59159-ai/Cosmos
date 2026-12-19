@@ -15,4 +15,4 @@ The wake-word listener currently reports when it hears “Cosmos”; command han
 
 ## Build
 
-Open the project in Android Studio or run `./gradlew :app:assembleDebug` with JDK 21 and Android SDK platform/build tools 35 installed. The **Build Cosmos Debug APK** GitHub Actions workflow builds and uploads the debug APK.
+Open the project in Android Studio or run `./gradlew :app:assembleDebug` with JDK 21 and Android SDK platform/build tools 36 installed. The **Build Cosmos Debug APK** GitHub Actions workflow builds and uploads the debug APK.
